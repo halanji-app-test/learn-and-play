@@ -236,3 +236,24 @@ canvas#trace{background:#FFFDF7;border:4px dashed #E4DBFF;border-radius:26px;tou
 @media (max-width:360px){
   .cell .ch{font-size:26px}.bigletter{font-size:92px}.bigart{width:150px;height:150px}
 }
+
+/* ===== ألعاب جديدة ===== */
+.memgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+.mcard2{aspect-ratio:1/1;border-radius:18px;background:#fff;border:3px solid #EFE8FF;display:grid;
+  place-items:center;cursor:pointer;box-shadow:0 5px 0 rgba(36,30,59,.05);font-size:28px;font-weight:800;color:#6C5CE7}
+.mcard2 img{width:42px;height:42px}
+.mcard2.back{background:linear-gradient(135deg,#6C5CE7,#8E7CFF);color:#fff;border-color:#6C5CE7}
+.mcard2.ok{background:#E6FBF4;border-color:#12C2A0;pointer-events:none}
+.shapegrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px}
+.shapebtn{background:#fff;border:3px solid #EFE8FF;border-radius:22px;padding:12px 6px;display:grid;
+  place-items:center;cursor:pointer;box-shadow:0 6px 0 rgba(36,30,59,.05)}
+.shapebtn:active{transform:scale(.96)}
+.shapebtn.good{background:#E6FBF4;border-color:#12C2A0}
+.shapebtn.bad{background:#FFECEA;border-color:#FF6B5A}
+.dots{position:relative;width:300px;height:300px;margin:4px auto}
+.dots svg{position:absolute;inset:0;pointer-events:none}
+.dot{position:absolute;width:56px;height:56px;border-radius:50%;background:#fff;border:3px solid #EFE8FF;
+  display:grid;place-items:center;font-weight:800;font-size:20px;color:#6C5CE7;cursor:pointer;
+  box-shadow:0 4px 0 rgba(36,30,59,.06)}
+.dot.done{background:#E6FBF4;border-color:#12C2A0;color:#0B8F75}
+.dot.bad{background:#FFECEA;border-color:#FF6B5A}

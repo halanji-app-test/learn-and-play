@@ -293,7 +293,12 @@ function viewGames(){
   const cards = [
     ['#6C5CE7','#EDE9FF','game/letters','abc','اختار الحرف الصح','شوف الصورة واختار أول حرف'],
     ['#12C2A0','#E4FAF4','game/match','heart','وصّل الصورة بالحرف','دوس على الصورة وبعدين على حرفها'],
-    ['#FF6B5A','#FFE9E5','game/count','numbers','عدّ الأشكال','عدّ واختار الرقم الصح']
+    ['#FF6B5A','#FFE9E5','game/count','numbers','عدّ الأشكال','عدّ واختار الرقم الصح'],
+    ['#4C9DFF','#E7F1FF','game/memory','star','لعبة الذاكرة','اقلب الكروت ولاقي الأزواج'],
+    ['#8E7CFF','#F0ECFF','game/listen','speaker','اسمع واختار','اسمع الكلمة واختار صورتها'],
+    ['#FF7AB6','#FFECF5','game/order','pencil','رتّب الحروف','دوس على الحروف بالترتيب'],
+    ['#FFC93C','#FFF6DA','game/colors','heart','الألوان والأشكال','اختار اللون أو الشكل الصح'],
+    ['#12C2A0','#E4FAF4','game/dots','sparkles','وصّل الأرقام','وصّل النقاط بالترتيب']
   ].map(([tint, soft, href, em, title, sub]) => `
     <div class="gamecard" style="--tint:${tint};--soft:${soft}" onclick="go('#/${href}')">
       ${E(em)}<div><b>${title}</b><span>${sub}</span></div>
@@ -308,6 +313,11 @@ function renderGame(kind){
   if (kind === 'letters') gameLetters();
   else if (kind === 'match') gameMatch();
   else if (kind === 'count') gameCount();
+  else if (kind === 'memory') gameMemory();
+  else if (kind === 'listen') gameListen();
+  else if (kind === 'order') gameOrder();
+  else if (kind === 'colors') gameColors();
+  else if (kind === 'dots') gameDots();
   else app.innerHTML = viewGames();
 }
 
@@ -418,6 +428,231 @@ function gameCount(){
   markNav('games');
 }
 
+
+/* --- لعبة الذاكرة --- */
+function gameMemory(){
+  const four = shuffle(AR_LETTERS).slice(0, 4);
+  const deck = shuffle([...four, ...four]).map((L, i) => ({ L, i }));
+  app.innerHTML = `<div class="page">
+    <div class="gametop">
+      <button class="round" onclick="go('#/games')">✕</button>
+      <div class="q">اقلب كرتين ولاقي الزوج</div>
+      <div class="pill" style="background:#F4F0FF;color:#6C5CE7">⭐ <span id="starCount">${STORE.stars}</span></div>
+    </div>
+    <div class="memgrid" id="mem">
+      ${deck.map((c, i) => `<div class="mcard2 back" data-i="${i}" data-ch="${c.L.ch}">؟</div>`).join('')}
+    </div>
+    <div class="note" style="margin-top:14px">كل زوج صورتين متشابهين. لما تخلص كل الأزواج هتاخد نجمة.</div>
+  </div>`;
+  let open = [], locked = false, found = 0;
+  document.querySelectorAll('#mem .mcard2').forEach(card => card.onclick = () => {
+    if (locked || card.classList.contains('ok') || card.classList.contains('open')) return;
+    const L = AR_LETTERS.find(x => x.ch === card.dataset.ch);
+    card.classList.remove('back'); card.classList.add('open'); card.innerHTML = E(L.emoji);
+    open.push(card);
+    if (open.length === 2){
+      locked = true;
+      const [a, b] = open;
+      if (a.dataset.ch === b.dataset.ch){
+        a.classList.add('ok'); b.classList.add('ok'); found++;
+        STORE.addStar(); speak(L.word, 'ar-EG');
+        open = []; locked = false;
+        if (found === 4){ confetti(); speak('برافو! لقيت كل الأزواج', 'ar-EG'); after(1200, gameMemory); }
+      } else {
+        speak('مش زوج', 'ar-EG');
+        after(750, () => {
+          [a, b].forEach(c => { c.classList.remove('open'); c.classList.add('back'); c.textContent = '؟'; });
+          open = []; locked = false;
+        });
+      }
+    }
+  });
+  markNav('games');
+}
+
+/* --- لعبة اسمع واختار --- */
+function gameListen(){
+  const L = pick(AR_LETTERS);
+  const others = shuffle(AR_LETTERS.filter(x => x.ch !== L.ch)).slice(0, 2);
+  const opts = shuffle([L, ...others]);
+  app.innerHTML = `<div class="page">
+    <div class="gametop">
+      <button class="round" onclick="go('#/games')">✕</button>
+      <div class="q">اسمع الكلمة واختار صورتها</div>
+      <div class="pill" style="background:#F4F0FF;color:#6C5CE7">⭐ <span id="starCount">${STORE.stars}</span></div>
+    </div>
+    <div class="prompt">
+      <button class="bigbtn" id="again" style="margin:0 auto">${E('speaker')} اسمع تاني</button>
+      <div class="bigsub" style="color:#6E6688;margin-top:10px">دوس على الصورة اللي سمعت اسمها</div>
+    </div>
+    <div class="options" style="grid-template-columns:repeat(3,1fr)">
+      ${opts.map(o => `<button class="opt" data-ch="${o.ch}" style="padding:12px 4px">${E(o.emoji, 'big')}</button>`).join('')}
+    </div>
+  </div>`;
+  const say = () => speak(L.word, 'ar-EG');
+  after(250, say);
+  const again = document.getElementById('again'); if (again) again.onclick = say;
+  document.querySelectorAll('.opt').forEach(b => b.onclick = () => {
+    if (b.dataset.ch === L.ch){
+      b.classList.add('good'); STORE.addStar(); confetti(); speak('صح! ' + L.word, 'ar-EG');
+      after(1000, gameListen);
+    } else {
+      b.classList.add('bad'); speak('مش دي', 'ar-EG');
+      after(700, () => b.classList.remove('bad'));
+    }
+  });
+  markNav('games');
+}
+
+/* --- لعبة رتّب الحروف --- */
+function gameOrder(){
+  const start = Math.floor(Math.random() * (AR_LETTERS.length - 3));
+  const seq = AR_LETTERS.slice(start, start + 4);
+  const opts = shuffle(seq);
+  app.innerHTML = `<div class="page">
+    <div class="gametop">
+      <button class="round" onclick="go('#/games')">✕</button>
+      <div class="q">دوس على الحروف بالترتيب</div>
+      <div class="pill" style="background:#F4F0FF;color:#6C5CE7">⭐ <span id="starCount">${STORE.stars}</span></div>
+    </div>
+    <div class="prompt" style="padding:16px">
+      <div style="font-size:20px;font-weight:800" id="seqLine">—</div>
+      <div class="bigsub" style="color:#6E6688;margin-top:6px">ابدأ من أول حرف على الشمال</div>
+    </div>
+    <div class="options" style="grid-template-columns:repeat(4,1fr)">
+      ${opts.map(o => `<button class="opt" data-ch="${o.ch}">${o.ch}</button>`).join('')}
+    </div>
+  </div>`;
+  let idx = 0;
+  const line = document.getElementById('seqLine');
+  const paint = () => { if (line) line.textContent = seq.slice(0, idx).map(x => x.ch).join(' ') + (idx < 4 ? ' ؟' : ''); };
+  paint();
+  document.querySelectorAll('.opt').forEach(b => b.onclick = () => {
+    if (b.dataset.ch === seq[idx].ch){
+      b.classList.add('good'); b.disabled = true; idx++; paint();
+      speak(seq[idx - 1].ch, 'ar-EG');
+      if (idx === 4){ STORE.addStar(); confetti(); speak('برافو! رتبتهم صح', 'ar-EG'); after(1100, gameOrder); }
+    } else {
+      b.classList.add('bad'); speak('مش دوره', 'ar-EG');
+      after(600, () => b.classList.remove('bad'));
+    }
+  });
+  markNav('games');
+}
+
+/* --- لعبة الألوان والأشكال --- */
+const COLORS = [
+  {name:'أحمر', hex:'#FF4D4D'}, {name:'أخضر', hex:'#20C997'}, {name:'أزرق', hex:'#4C9DFF'},
+  {name:'أصفر', hex:'#FFC93C'}, {name:'برتقالي', hex:'#FF8A3D'}, {name:'بنفسجي', hex:'#8E7CFF'}
+];
+const SHAPES = [
+  {name:'دايرة', svg:(c)=>`<circle cx="50" cy="50" r="42" fill="${c}"/>`},
+  {name:'مربع', svg:(c)=>`<rect x="12" y="12" width="76" height="76" rx="10" fill="${c}"/>`},
+  {name:'مثلث', svg:(c)=>`<polygon points="50,8 92,90 8,90" fill="${c}"/>`},
+  {name:'نجمة', svg:(c)=>`<polygon points="50,6 62,38 96,38 68,58 79,92 50,71 21,92 32,58 4,38 38,38" fill="${c}"/>`}
+];
+function shapeSVG(s, c, size){
+  return `<svg viewBox="0 0 100 100" width="${size||84}" height="${size||84}">${s.svg(c)}</svg>`;
+}
+function gameColors(){
+  const askColor = Math.random() < 0.5;
+  const opts = shuffle(COLORS).slice(0, 3);
+  let target, prompt;
+  if (askColor){
+    target = opts[0];
+    prompt = 'فين اللون ' + target.name + '؟';
+    const shape = pick(SHAPES);
+    app.innerHTML = `<div class="page">
+      <div class="gametop">
+        <button class="round" onclick="go('#/games')">✕</button>
+        <div class="q">${prompt}</div>
+        <div class="pill" style="background:#F4F0FF;color:#6C5CE7">⭐ <span id="starCount">${STORE.stars}</span></div>
+      </div>
+      <div class="shapegrid">
+        ${opts.map(o => `<button class="shapebtn" data-name="${o.name}">${shapeSVG(shape, o.hex)}</button>`).join('')}
+      </div>
+    </div>`;
+  } else {
+    const shapes = shuffle(SHAPES).slice(0, 3);
+    target = shapes[0];
+    prompt = 'فين ' + target.name + '؟';
+    const col = pick(COLORS);
+    app.innerHTML = `<div class="page">
+      <div class="gametop">
+        <button class="round" onclick="go('#/games')">✕</button>
+        <div class="q">${prompt}</div>
+        <div class="pill" style="background:#F4F0FF;color:#6C5CE7">⭐ <span id="starCount">${STORE.stars}</span></div>
+      </div>
+      <div class="shapegrid">
+        ${shapes.map(s => `<button class="shapebtn" data-name="${s.name}">${shapeSVG(s, col.hex)}</button>`).join('')}
+      </div>
+    </div>`;
+  }
+  after(300, () => speak(prompt, 'ar-EG'));
+  document.querySelectorAll('.shapebtn').forEach(b => b.onclick = () => {
+    if (b.dataset.name === target.name){
+      b.classList.add('good'); STORE.addStar(); confetti(); speak('صح!', 'ar-EG');
+      after(1000, gameColors);
+    } else {
+      b.classList.add('bad'); speak('مش ده', 'ar-EG');
+      after(650, () => b.classList.remove('bad'));
+    }
+  });
+  markNav('games');
+}
+
+/* --- لعبة وصّل الأرقام --- */
+function gameDots(){
+  const n = 6;
+  const R = 118, cx = 150, cy = 150;
+  const pts = [];
+  for (let i = 0; i < n; i++){
+    const a = (-90 + i * (360 / n)) * Math.PI / 180;
+    pts.push({ x: cx + R * Math.cos(a), y: cy + R * Math.sin(a) });
+  }
+  app.innerHTML = `<div class="page">
+    <div class="gametop">
+      <button class="round" onclick="go('#/games')">✕</button>
+      <div class="q">وصّل الأرقام بالترتيب</div>
+      <div class="pill" style="background:#F4F0FF;color:#6C5CE7">⭐ <span id="starCount">${STORE.stars}</span></div>
+    </div>
+    <div class="dots" id="dots">
+      <svg viewBox="0 0 300 300" width="300" height="300" id="dotline"></svg>
+      ${pts.map((p, i) => `<div class="dot" data-i="${i}" style="left:${p.x - 28}px;top:${p.y - 28}px">${NUMBERS[i].ind}</div>`).join('')}
+    </div>
+    <div class="note" style="margin-top:8px">ابدأ من ١ وكمّل بالترتيب لحد ٦.</div>
+  </div>`;
+  let idx = 0;
+  const svg = document.getElementById('dotline');
+  document.querySelectorAll('#dots .dot').forEach(d => d.onclick = () => {
+    const i = +d.dataset.i;
+    if (i !== idx){ d.classList.add('bad'); after(500, () => d.classList.remove('bad')); speak('مش دوره', 'ar-EG'); return; }
+    d.classList.add('done'); idx++;
+    speak(NUMBERS[i].ind, 'ar-EG');
+    if (idx > 1){
+      const a = pts[idx - 2], b = pts[idx - 1];
+      const ln = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+      ln.setAttribute('x1', a.x); ln.setAttribute('y1', a.y);
+      ln.setAttribute('x2', b.x); ln.setAttribute('y2', b.y);
+      ln.setAttribute('stroke', '#6C5CE7'); ln.setAttribute('stroke-width', '8');
+      ln.setAttribute('stroke-linecap', 'round');
+      svg.appendChild(ln);
+    }
+    if (idx === n){
+      const a = pts[n - 1], b = pts[0];
+      const ln = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+      ln.setAttribute('x1', a.x); ln.setAttribute('y1', a.y);
+      ln.setAttribute('x2', b.x); ln.setAttribute('y2', b.y);
+      ln.setAttribute('stroke', '#12C2A0'); ln.setAttribute('stroke-width', '8');
+      ln.setAttribute('stroke-linecap', 'round');
+      svg.appendChild(ln);
+      STORE.addStar(); confetti(); speak('برافو! قفلت الشكل', 'ar-EG');
+      after(1300, gameDots);
+    }
+  });
+  markNav('games');
+}
+
 /* ================= الفيديوهات (بعد بوابة الأب) ================= */
 function viewVideos(){
   if (!STORE.gate){
@@ -473,7 +708,7 @@ function openExternal(url){
 function viewAbout(){
   return `<div class="page">
     <div class="about">
-      <h2>اتعلم والعب</h2>
+      <h2>عالم الأطفال</h2>
       <p>تطبيق تعليمي للأطفال من ٣ لـ ٦ سنين: حروف عربي وإنجليزي، أرقام، سور قصيرة، وألعاب صغيرة.</p>
       <div class="note" style="margin:12px 0">
         التطبيق ده تعليمي ومساعد بس، ومش بديل عن المدرسة ولا عن متابعة الأب والأم.

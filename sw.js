@@ -1,8 +1,9 @@
 /* كاش أوفلاين كامل: كل الملفات بتتحفظ أول مرة */
-const CACHE = 'learn-play-v2';
+const CACHE = 'learn-play-v3';
 const ASSETS = [
 './',
 './index.html',
+'./download.html',
 './styles.css',
 './app.js',
 './data.js',
