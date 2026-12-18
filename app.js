@@ -65,12 +65,18 @@ function shuffle(a){ a = a.slice(); for (let i = a.length - 1; i > 0; i--){ cons
 function pick(a){ return a[Math.floor(Math.random() * a.length)]; }
 
 /* ================= التوجيه ================= */
+let RENDER_TOKEN = 0;
+function after(ms, fn){
+  const t = RENDER_TOKEN;
+  setTimeout(() => { if (t === RENDER_TOKEN) fn(); }, ms);
+}
 function parseHash(){
   const raw = location.hash.replace(/^#\/?/, '');
   return raw.split('/').filter(Boolean);
 }
 
 function render(){
+  RENDER_TOKEN++;
   const p = parseHash();
   const v = p[0] || 'home';
   window.scrollTo(0, 0);
@@ -169,7 +175,7 @@ function renderLetter(lang, i){
       <button class="round" onclick="go('#/letter/${lang}/${(i-1+n)%n}')" style="width:56px;height:56px;font-size:24px">›</button>
     </div>
   </div>`;
-  setTimeout(() => speak(line, lineLang), 260);
+  after(260, () => speak(line, lineLang));
   paintStars(); markNav('letters');
 }
 
@@ -210,7 +216,7 @@ function renderNumber(n){
       <button class="round" onclick="go('#/number/${n===1?20:n-1}')" style="width:56px;height:56px;font-size:24px">›</button>
     </div>
   </div>`;
-  setTimeout(() => speak(N.word, 'ar-EG'), 260);
+  after(260, () => speak(N.word, 'ar-EG'));
   paintStars(); markNav('numbers');
 }
 
@@ -324,11 +330,11 @@ function gameLetters(){
       ${opts.map(o => `<button class="opt" data-ch="${o.ch}">${o.ch}</button>`).join('')}
     </div>
   </div>`;
-  setTimeout(() => speak(L.word, 'ar-EG'), 200);
+  after(200, () => speak(L.word, 'ar-EG'));
   document.querySelectorAll('.opt').forEach(b => b.onclick = () => {
     if (b.dataset.ch === L.ch){
       b.classList.add('good'); STORE.addStar(); confetti(); speak('صح! ' + L.name, 'ar-EG');
-      setTimeout(gameLetters, 1000);
+      after(1000, gameLetters);
     } else {
       b.classList.add('bad'); speak('حاول تاني', 'ar-EG');
       setTimeout(() => b.classList.remove('bad'), 700);
@@ -364,7 +370,7 @@ function gameMatch(){
     if (sel.dataset.ch === c.dataset.ch){
       sel.classList.add('ok'); c.classList.add('ok'); sel.classList.remove('sel');
       STORE.addStar(); left--;
-      if (left === 0){ confetti(); speak('برافو! خلصت كلهم', 'ar-EG'); setTimeout(gameMatch, 1200); }
+      if (left === 0){ confetti(); speak('برافو! خلصت كلهم', 'ar-EG'); after(1200, gameMatch); }
       sel = null;
     } else {
       c.classList.add('bad'); setTimeout(() => c.classList.remove('bad'), 500);
@@ -399,11 +405,11 @@ function gameCount(){
       ${opts.map(v => `<button class="opt num" data-v="${v}">${NUMBERS[v-1].ind}</button>`).join('')}
     </div>
   </div>`;
-  setTimeout(() => speak('عدّ الأشكال', 'ar-EG'), 200);
+  after(200, () => speak('عدّ الأشكال', 'ar-EG'));
   document.querySelectorAll('.opt').forEach(b => b.onclick = () => {
     if (+b.dataset.v === n){
       b.classList.add('good'); STORE.addStar(); confetti(); speak('صح! ' + NUMBERS[n-1].word, 'ar-EG');
-      setTimeout(gameCount, 1100);
+      after(1100, gameCount);
     } else {
       b.classList.add('bad'); speak('عدّ تاني', 'ar-EG');
       setTimeout(() => b.classList.remove('bad'), 700);
