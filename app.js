@@ -3,7 +3,7 @@ const $ = (s, r = document) => r.querySelector(s);
 const app = document.getElementById('app');
 const E = (name, cls = 'emoji') => `<img class="${cls}" src="assets/emoji/${name}.svg" alt="">`;
 /* قسم الصلاة والوضوء: بيتفتح بعد مراجعة المحتوى */
-let SHOW_SALAH = false;
+let SHOW_SALAH = true;
 const PALETTE = ['#6C5CE7','#12C2A0','#FF6B5A','#4C9DFF','#FF7AB6','#FFC93C'];
 
 const STORE = {
@@ -154,7 +154,7 @@ function viewHome(){
     ['#FF7AB6','#FFECF5','videos','video','فيديوهات','قنوات فيها حكايات وأغاني']
   ];
   const cards = tiles.map(([tint, soft, href, em, title, sub]) => `
-    <div class="tile${(href==='games'||href==='videos'||href==='ladodo')?' wide':''}" style="--tint:${tint};--soft:${soft}" onclick="go('#/${href}')">
+    <div class="tile${(href==='games'||href==='videos'||href==='ladodo'||href==='salah')?' wide':''}" style="--tint:${tint};--soft:${soft}" onclick="go('#/${href}')">
       ${E(em)}<div><b>${title}</b><span>${sub}</span></div>
     </div>`).join('');
   return `<div class="page">
