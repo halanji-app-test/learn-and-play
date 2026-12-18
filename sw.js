@@ -1,5 +1,6 @@
-/* كاش أوفلاين كامل: كل الملفات بتتحفظ أول مرة */
-const CACHE = 'learn-play-v6';
+/* كاش أوفلاين + تحديث سريع */
+const VERSION = '2026.12.18.1305';
+const CACHE = 'learn-play-' + VERSION;
 const ASSETS = [
 './',
 './index.html',
@@ -389,19 +390,91 @@ const ASSETS = [
 './assets/char/ladodo-cheer.svg',
 './assets/char/ladodo-happy.svg'
 ];
+/* الملفات الأساسية بس في التثبيت — عشان التحديث يشتغل في ثواني */
+const SHELL_FILES = ['./','./index.html','./app.js','./data.js','./data/quran.js','./styles.css','./version.json',
+  './manifest.webmanifest','./icon-192.png','./icon-512.png','./assets/splash.jpg','./assets/logo.png',
+  './assets/fonts/baloo-ar.woff2','./assets/fonts/baloo-lat.woff2','./assets/fonts/naskh-ar.woff2',
+  './assets/char/ladodo-happy.svg','./assets/char/ladodo-cheer.svg'];
+const SHELL = ['./','./index.html','./app.js','./data.js','./data/quran.js','./styles.css','./version.json','./manifest.webmanifest','./download.html','./prefetch.json'];
+
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => Promise.allSettled(ASSETS.map(u => c.add(u)))).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE)
+    .then(c => Promise.allSettled(SHELL_FILES.map(u => c.add(new Request(u, { cache: 'reload' })))))
+    .then(() => self.skipWaiting()));
 });
+
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil((async () => {
+    const ks = await caches.keys();
+    await Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)));
+    await self.clients.claim();
+    const cs = await self.clients.matchAll({ type: 'window' });
+    for (const c of cs) { try { await c.navigate(c.url); } catch (err) {} }
+  })());
 });
+
+function isShell(url){
+  const u = new URL(url);
+  if (u.origin !== location.origin) return false;
+  const p = u.pathname.replace(/\/$/, '/index.html');
+  return SHELL.some(s => {
+    const t = s.replace(/^\.\//, '/').replace(/\/$/, '/index.html');
+    return p === t;
+  });
+}
+
 self.addEventListener('fetch', e => {
-  if (e.request.method !== 'GET') return;
-  e.respondWith(
-    caches.match(e.request).then(hit => hit || fetch(e.request).then(res => {
+  const req = e.request;
+  if (req.method !== 'GET') return;
+  const sameOrigin = new URL(req.url).origin === location.origin;
+
+  if (req.mode === 'navigate' || (sameOrigin && isShell(req.url))) {
+    e.respondWith((async () => {
+      try {
+        const res = await fetch(req, { cache: 'no-store' });
+        if (res && res.ok) {
+          const copy = res.clone();
+          caches.open(CACHE).then(c => c.put(req, copy)).catch(() => {});
+        }
+        return res;
+      } catch (err) {
+        const hit = await caches.match(req, { ignoreSearch: true });
+        if (hit) return hit;
+        if (req.mode === 'navigate') {
+          const idx = await caches.match('./index.html', { ignoreSearch: true });
+          if (idx) return idx;
+        }
+        throw err;
+      }
+    })());
+    return;
+  }
+
+  e.respondWith((async () => {
+    const hit = await caches.match(req, { ignoreSearch: true });
+    if (hit) return hit;
+    const res = await fetch(req);
+    if (res && res.ok) {
       const copy = res.clone();
-      caches.open(CACHE).then(c => c.put(e.request, copy)).catch(() => {});
-      return res;
-    }).catch(() => hit))
-  );
+      caches.open(CACHE).then(c => c.put(req, copy)).catch(() => {});
+    }
+    return res;
+  })());
+});
+
+/* الصفحة تبعت الملفات الباقية تتحفظ في الخلفية */
+self.addEventListener('message', e => {
+  const d = e.data || {};
+  if (d.type !== 'prefetch' || !Array.isArray(d.urls)) return;
+  const urls = d.urls.slice(0, 12);
+  e.waitUntil((async () => {
+    const c = await caches.open(CACHE);
+    await Promise.allSettled(urls.map(async u => {
+      const hit = await c.match(u, { ignoreSearch: true });
+      if (hit) return;
+      const res = await fetch(u);
+      if (res && res.ok) await c.put(u, res);
+    }));
+    if (e.source) e.source.postMessage({ type: 'prefetch-done', count: urls.length });
+  })());
 });

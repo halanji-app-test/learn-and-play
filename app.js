@@ -1,6 +1,7 @@
 /* اتعلم والعب — منطق التطبيق */
 const $ = (s, r = document) => r.querySelector(s);
 const app = document.getElementById('app');
+const APP_VERSION = '2026.12.18.1305';
 const E = (name, cls = 'emoji') => `<img class="${cls}" src="assets/emoji/${name}.svg" alt="">`;
 /* قسم الصلاة والوضوء: بيتفتح بعد مراجعة المحتوى */
 let SHOW_SALAH = true;
@@ -848,6 +849,8 @@ function viewAbout(){
   return `<div class="page">
     <div class="about">
       <h2>عالم الأطفال</h2>
+      <div class="verline">الإصدار: <span dir="ltr">${APP_VERSION}</span>
+        <button class="verbtn" onclick="forceUpdate()">تحقق من تحديث</button></div>
       <p>تطبيق تعليمي للأطفال من ٣ لـ ٦ سنين: حروف عربي وإنجليزي، أرقام، سور قصيرة، وألعاب صغيرة.</p>
       <div class="note" style="margin:12px 0">
         التطبيق ده تعليمي ومساعد بس، ومش بديل عن المدرسة ولا عن متابعة الأب والأم.
@@ -940,5 +943,49 @@ function boot(){
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')){
     navigator.serviceWorker.register('sw.js').catch(() => {});
   }
+  setTimeout(versionCheck, 1200);
+  setTimeout(warmCache, 4000);
+}
+/* تحميل باقي الملفات في الخلفية عشان الأوفلاين يكمل من غير ما يعطّل التحديث */
+async function warmCache(){
+  try{
+    if (localStorage.getItem('warm') === APP_VERSION) return;
+    if (!navigator.onLine) return;
+    const r = await fetch('prefetch.json?t=' + Date.now(), { cache: 'no-store' });
+    if (!r.ok) return;
+    const urls = await r.json();
+    if (!Array.isArray(urls) || !urls.length) return;
+    const reg = await navigator.serviceWorker.getRegistration();
+    if (!reg || !reg.active) return;
+    for (let i = 0; i < urls.length; i += 10) {
+      reg.active.postMessage({ type: 'prefetch', urls: urls.slice(i, i + 10) });
+      await new Promise(r2 => setTimeout(r2, 400));
+    }
+    localStorage.setItem('warm', APP_VERSION);
+  }catch(e){}
+}
+async function forceUpdate(){
+  try { const ks = await caches.keys(); await Promise.all(ks.map(k => caches.delete(k))); } catch(e){}
+  try {
+    const rs = await navigator.serviceWorker.getRegistrations();
+    await Promise.all(rs.map(x => x.unregister()));
+  } catch(e){}
+  location.replace(location.pathname + '?r=' + Date.now());
+}
+async function versionCheck(){
+  try{
+    const r = await fetch('version.json?t=' + Date.now(), { cache: 'no-store' });
+    if (!r.ok) return;
+    const j = await r.json();
+    if (!j.version || j.version === APP_VERSION) return;
+    if (localStorage.getItem('upd:' + j.version)) return;
+    localStorage.setItem('upd:' + j.version, '1');
+    try { const ks = await caches.keys(); await Promise.all(ks.map(k => caches.delete(k))); } catch(e){}
+    try {
+      const rs = await navigator.serviceWorker.getRegistrations();
+      await Promise.all(rs.map(x => x.unregister()));
+    } catch(e){}
+    location.replace(location.pathname + '?u=' + encodeURIComponent(j.version) + (location.hash || ''));
+  }catch(e){}
 }
 document.addEventListener('DOMContentLoaded', boot);
