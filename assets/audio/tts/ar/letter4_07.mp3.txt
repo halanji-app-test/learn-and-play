@@ -1,0 +1,3 @@
+file '/tmp/tts5/ta7.mp3'
+file '/tmp/tts5/s400.mp3'
+file '/tmp/tts5/tb7.mp3'

@@ -1,7 +1,7 @@
 /* اتعلم والعب — منطق التطبيق */
 const $ = (s, r = document) => r.querySelector(s);
 const app = document.getElementById('app');
-const APP_VERSION = '2026.12.18.1328';
+const APP_VERSION = '2026.12.18.1331';
 const E = (name, cls = 'emoji') => `<img class="${cls}" src="assets/emoji/${name}.svg" alt="">`;
 /* قسم الصلاة والوضوء: بيتفتح بعد مراجعة المحتوى */
 let SHOW_SALAH = true;
@@ -202,14 +202,14 @@ function renderLetter(lang, i){
     <div class="bar">
       <button class="round" onclick="go('#/letters/${lang}')">✕</button>
       <div class="pill" dir="ltr" style="background:rgba(255,255,255,.25)">${i+1} / ${n}</div>
-      <button class="round" onclick="playClip('${lang === 'en' ? 'assets/audio/tts/en/letter_' + String(i).padStart(2,'0') + '.mp3' : 'assets/audio/tts/ar/letter3_' + String(i).padStart(2,'0') + '.mp3'}','${line}','${lineLang}')">${E('speaker')}</button>
+      <button class="round" onclick="playClip('${lang === 'en' ? 'assets/audio/tts/en/letter_' + String(i).padStart(2,'0') + '.mp3' : 'assets/audio/tts/ar/letter4_' + String(i).padStart(2,'0') + '.mp3'}','${line}','${lineLang}')">${E('speaker')}</button>
     </div>
     ${E(L.emoji, 'bigart')}
     <div class="bigletter${lang==='en'?' en':''}">${L.ch}${lang==='en'?L.ch.toLowerCase():''}</div>
     <div class="bigword">${wordHtml}</div>
     <div class="bigsub">${lang==='en'?L.ar:'كلمة تبدأ بحرف '+L.name}</div>
     <div class="actions">
-      <button class="bigbtn" onclick="playClip('${lang === 'en' ? 'assets/audio/tts/en/letter_' + String(i).padStart(2,'0') + '.mp3' : 'assets/audio/tts/ar/letter3_' + String(i).padStart(2,'0') + '.mp3'}','${line}','${lineLang}')">${E('speaker')} اسمع</button>
+      <button class="bigbtn" onclick="playClip('${lang === 'en' ? 'assets/audio/tts/en/letter_' + String(i).padStart(2,'0') + '.mp3' : 'assets/audio/tts/ar/letter4_' + String(i).padStart(2,'0') + '.mp3'}','${line}','${lineLang}')">${E('speaker')} اسمع</button>
       <button class="bigbtn" onclick="openTrace(${gq},'${lang==='en'?'en':'ar'}')">${E('pencil')} اكتب</button>
     </div>
     <div class="navrow">
@@ -277,7 +277,7 @@ function renderNumber(n, lang){
 function pad2(n){ return String(n).padStart(2, '0'); }
 function viewLadodo(){
   const letters = AR_LETTERS.map((L, i) =>
-    `<button class="ldchip" onclick="playClip('assets/audio/tts/ladodo/letter3_${pad2(i)}.mp3','ده حرف ${L.name}. ${L.word}','ar-EG')">${L.ch}</button>`).join('');
+    `<button class="ldchip" onclick="playClip('assets/audio/tts/ladodo/letter4_${pad2(i)}.mp3','ده حرف ${L.name}. ${L.word}','ar-EG')">${L.ch}</button>`).join('');
   const nums = NUMBERS.map((N, i) =>
     `<button class="ldchip num" onclick="playClip('assets/audio/tts/ladodo/num_${pad2(i+1)}.mp3','ده رقم ${N.word}','ar-EG')">${N.ind}</button>`).join('');
   return `<div class="page">
