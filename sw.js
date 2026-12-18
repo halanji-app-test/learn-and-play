@@ -1,5 +1,5 @@
 /* كاش أوفلاين كامل: كل الملفات بتتحفظ أول مرة */
-const CACHE = 'learn-play-v4';
+const CACHE = 'learn-play-v5';
 const ASSETS = [
 './',
 './index.html',
@@ -15,6 +15,26 @@ const ASSETS = [
 './assets/splash.jpg',
 './assets/logo.png',
 './assets/splash.jpg',
+'./assets/audio/tts/num_en/01.mp3',
+'./assets/audio/tts/num_en/02.mp3',
+'./assets/audio/tts/num_en/03.mp3',
+'./assets/audio/tts/num_en/04.mp3',
+'./assets/audio/tts/num_en/05.mp3',
+'./assets/audio/tts/num_en/06.mp3',
+'./assets/audio/tts/num_en/07.mp3',
+'./assets/audio/tts/num_en/08.mp3',
+'./assets/audio/tts/num_en/09.mp3',
+'./assets/audio/tts/num_en/10.mp3',
+'./assets/audio/tts/num_en/11.mp3',
+'./assets/audio/tts/num_en/12.mp3',
+'./assets/audio/tts/num_en/13.mp3',
+'./assets/audio/tts/num_en/14.mp3',
+'./assets/audio/tts/num_en/15.mp3',
+'./assets/audio/tts/num_en/16.mp3',
+'./assets/audio/tts/num_en/17.mp3',
+'./assets/audio/tts/num_en/18.mp3',
+'./assets/audio/tts/num_en/19.mp3',
+'./assets/audio/tts/num_en/20.mp3',
 './assets/audio/tts/ar/letter_00.mp3',
 './assets/audio/tts/ar/letter_01.mp3',
 './assets/audio/tts/ar/letter_02.mp3',

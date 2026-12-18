@@ -82,6 +82,17 @@ const NUMBERS = [
   {n:20, ind:'٢٠', word:'عشرين'}
 ];
 
+/* الأرقام بالإنجليزي — نفس العشرين رقم */
+const EN_NUMBERS = [
+  {n:1, word:'One', ar:'واحد'}, {n:2, word:'Two', ar:'اتنين'}, {n:3, word:'Three', ar:'تلاتة'},
+  {n:4, word:'Four', ar:'أربعة'}, {n:5, word:'Five', ar:'خمسة'}, {n:6, word:'Six', ar:'ستة'},
+  {n:7, word:'Seven', ar:'سبعة'}, {n:8, word:'Eight', ar:'تمانية'}, {n:9, word:'Nine', ar:'تسعة'},
+  {n:10, word:'Ten', ar:'عشرة'}, {n:11, word:'Eleven', ar:'حداشر'}, {n:12, word:'Twelve', ar:'اتناشر'},
+  {n:13, word:'Thirteen', ar:'تلاتاشر'}, {n:14, word:'Fourteen', ar:'أربعتاشر'}, {n:15, word:'Fifteen', ar:'خمستاشر'},
+  {n:16, word:'Sixteen', ar:'ستاشر'}, {n:17, word:'Seventeen', ar:'سبعتاشر'}, {n:18, word:'Eighteen', ar:'تمنتاشر'},
+  {n:19, word:'Nineteen', ar:'تسعتاشر'}, {n:20, word:'Twenty', ar:'عشرين'}
+];
+
 /* قنوات اليوتيوب — تفتح من المتصفح، مش جوّه التطبيق */
 const CHANNELS = [
   {name:'عالم الأطفال', desc:'فيديوهات حيوانات وحروف وأرقام بالعربي', emoji:'abc',

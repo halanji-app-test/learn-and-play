@@ -9,6 +9,8 @@ const STORE = {
   addStar(){ localStorage.setItem('stars', this.stars + 1); paintStars(); },
   get sound(){ return localStorage.getItem('sound') !== '0'; },
   set sound(v){ localStorage.setItem('sound', v ? '1' : '0'); },
+  get numLang(){ return localStorage.getItem('numLang') === 'en' ? 'en' : 'ar'; },
+  set numLang(v){ localStorage.setItem('numLang', v); },
   get gate(){ return sessionStorage.getItem('gate') === '1'; },
   set gate(v){ sessionStorage.setItem('gate', v ? '1' : '0'); }
 };
@@ -51,6 +53,9 @@ function playClip(path, fallbackText, lang){
 function arLetterKey(kind, i){ return 'assets/audio/tts/ar/' + kind + '_' + String(i).padStart(2,'0') + '.mp3'; }
 function enLetterKey(i){ return 'assets/audio/tts/en/letter_' + String(i).padStart(2,'0') + '.mp3'; }
 function numKey(n){ return 'assets/audio/tts/num/' + String(n).padStart(2,'0') + '.mp3'; }
+function numKeyEn(n){ return 'assets/audio/tts/num_en/' + String(n).padStart(2,'0') + '.mp3'; }
+function numWord(n, lang){ return lang === 'en' ? EN_NUMBERS[n-1].word : NUMBERS[n-1].word; }
+function numLabel(n, lang){ return lang === 'en' ? String(n) : NUMBERS[n-1].ind; }
 function phraseKey(k){ return 'assets/audio/tts/ph/' + k + '.mp3'; }
 
 /* ================= أدوات ================= */
@@ -99,8 +104,12 @@ function render(){
   if (v === 'home') app.innerHTML = viewHome();
   else if (v === 'letters') app.innerHTML = viewLetters(p[1] === 'en' ? 'en' : 'ar');
   else if (v === 'letter') { renderLetter(p[1] === 'en' ? 'en' : 'ar', +p[2] || 0); return; }
-  else if (v === 'numbers') app.innerHTML = viewNumbers();
-  else if (v === 'number') { renderNumber(+p[1] || 1); return; }
+  else if (v === 'numbers') app.innerHTML = viewNumbers(p[1] === 'en' ? 'en' : 'ar');
+  else if (v === 'number') {
+    const nl = p[1] === 'en' ? 'en' : 'ar';
+    renderNumber(+((nl === 'en' ? p[2] : p[1]) || 1), nl);
+    return;
+  }
   else if (v === 'quran') app.innerHTML = p[1] ? viewSurah(+p[1]) : viewQuran();
   else if (v === 'games') app.innerHTML = viewGames();
   else if (v === 'game') { renderGame(p[1] || 'letters'); return; }
@@ -196,43 +205,53 @@ function renderLetter(lang, i){
 }
 
 /* ================= الأرقام ================= */
-function viewNumbers(){
+function viewNumbers(lang){
+  lang = lang === 'en' ? 'en' : 'ar';
+  STORE.numLang = lang;
   const cells = NUMBERS.map(N => `
-    <div class="cell num" onclick="go('#/number/${N.n}')">
-      <div class="ch">${N.ind}</div>
-      <div class="wd">${N.word}</div>
+    <div class="cell num" onclick="go('#/number/${lang === 'en' ? 'en/' : ''}${N.n}')">
+      <div class="ch"${lang === 'en' ? ' style="direction:ltr"' : ''}>${lang === 'en' ? N.n : N.ind}</div>
+      <div class="wd"${lang === 'en' ? ' style="direction:ltr"' : ''}>${lang === 'en' ? EN_NUMBERS[N.n-1].word : N.word}</div>
     </div>`).join('');
   return `<div class="page">
+    <div class="seg">
+      <button class="${lang==='ar'?'on':''}" onclick="go('#/numbers')">عربي</button>
+      <button class="${lang==='en'?'on':''}" onclick="go('#/numbers/en')">English</button>
+    </div>
     <div class="note">دوس على أي رقم تسمعه وتشوفه، وبعدين اكتبه بإصبعك.</div>
     <div class="grid num">${cells}</div>
   </div>`;
 }
 
-function renderNumber(n){
+function renderNumber(n, lang){
+  lang = lang === 'en' ? 'en' : 'ar';
   n = Math.max(1, Math.min(20, n));
   const N = NUMBERS[n - 1];
+  const w = numWord(n, lang);
+  const clip = lang === 'en' ? numKeyEn(n) : numKey(n);
   const bg = PALETTE[(n + 2) % PALETTE.length];
   const apples = Array.from({length: n}, () => E('apple')).join('');
+  const base = lang === 'en' ? '#/number/en/' : '#/number/';
   app.innerHTML = `<div class="sheet" style="background-color:${bg};background-image:linear-gradient(160deg,rgba(255,255,255,.14),rgba(0,0,0,.13))">
     <div class="bar">
-      <button class="round" onclick="go('#/numbers')">✕</button>
+      <button class="round" onclick="go('#/numbers${lang === 'en' ? '/en' : ''}')">✕</button>
       <div class="pill" dir="ltr" style="background:rgba(255,255,255,.25)">${n} / 20</div>
-      <button class="round" onclick="playClip(numKey(${n}),'${N.word}','ar-EG')">${E('speaker')}</button>
+      <button class="round" onclick="playClip('${clip}','${w}','${lang === 'en' ? 'en-US' : 'ar-EG'}')">${E('speaker')}</button>
     </div>
-    <div class="bigletter">${N.ind}</div>
-    <div class="bigword">${N.word}</div>
-    <div class="bigsub" style="direction:ltr">${n}</div>
+    <div class="bigletter"${lang === 'en' ? ' style="direction:ltr"' : ''}>${lang === 'en' ? n : N.ind}</div>
+    <div class="bigword"${lang === 'en' ? ' style="direction:ltr;font-family:Baloo,system-ui"' : ''}>${w}</div>
+    <div class="bigsub"${lang === 'en' ? ' style="font-size:22px;font-weight:800"' : ''}>${lang === 'en' ? N.word : n}</div>
     <div class="countgrid">${apples}</div>
     <div class="actions">
-      <button class="bigbtn" onclick="playClip(numKey(${n}),'${N.word}','ar-EG')">${E('speaker')} اسمع</button>
+      <button class="bigbtn" onclick="playClip('${clip}','${w}','${lang === 'en' ? 'en-US' : 'ar-EG'}')">${E('speaker')} اسمع</button>
       <button class="bigbtn" onclick="openTrace('${n}','num')">${E('pencil')} اكتب</button>
     </div>
     <div class="navrow">
-      <button class="round" onclick="go('#/number/${n===20?1:n+1}')" style="width:56px;height:56px;font-size:24px">‹</button>
-      <button class="round" onclick="go('#/number/${n===1?20:n-1}')" style="width:56px;height:56px;font-size:24px">›</button>
+      <button class="round" onclick="go('${base}${n===20?1:n+1}')" style="width:56px;height:56px;font-size:24px">‹</button>
+      <button class="round" onclick="go('${base}${n===1?20:n-1}')" style="width:56px;height:56px;font-size:24px">›</button>
     </div>
   </div>`;
-  after(200, () => playClip(numKey(n), N.word, 'ar-EG'));
+  after(200, () => playClip(clip, w, lang === 'en' ? 'en-US' : 'ar-EG'));
   paintStars(); markNav('numbers');
 }
 
@@ -419,7 +438,7 @@ function gameCount(){
   app.innerHTML = `<div class="page">
     <div class="gametop">
       <button class="round" onclick="go('#/games')">✕</button>
-      <div class="q">فيه كام شكل؟</div>
+      <div class="q">${STORE.numLang === 'en' ? 'How many?' : 'فيه كام شكل؟'}</div>
       <div class="pill" style="background:#F4F0FF;color:#6C5CE7">⭐ <span id="starCount">${STORE.stars}</span></div>
     </div>
     <div class="prompt">
@@ -428,13 +447,15 @@ function gameCount(){
       </div>
     </div>
     <div class="options">
-      ${opts.map(v => `<button class="opt num" data-v="${v}">${NUMBERS[v-1].ind}</button>`).join('')}
+      ${opts.map(v => `<button class="opt num" data-v="${v}"${STORE.numLang === 'en' ? ' style="direction:ltr"' : ''}>${numLabel(v, STORE.numLang)}</button>`).join('')}
     </div>
   </div>`;
   after(200, () => playClip(phraseKey('count_prompt'), 'عدّ الأشكال', 'ar-EG'));
+  const cntLang = STORE.numLang;
   document.querySelectorAll('.opt').forEach(b => b.onclick = () => {
     if (+b.dataset.v === n){
-      b.classList.add('good'); STORE.addStar(); confetti(); playClip(numKey(n), NUMBERS[n-1].word, 'ar-EG');
+      b.classList.add('good'); STORE.addStar(); confetti();
+      playClip(cntLang === 'en' ? numKeyEn(n) : numKey(n), numWord(n, cntLang), cntLang === 'en' ? 'en-US' : 'ar-EG');
       after(1100, gameCount);
     } else {
       b.classList.add('bad'); playClip(phraseKey('try_again'), 'عدّ تاني', 'ar-EG');
