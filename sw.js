@@ -1,5 +1,5 @@
 /* كاش أوفلاين + تحديث سريع */
-const VERSION = '2026.12.18.1305';
+const VERSION = '2026.12.18.1313';
 const CACHE = 'learn-play-' + VERSION;
 const ASSETS = [
 './',

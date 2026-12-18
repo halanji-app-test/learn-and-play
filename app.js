@@ -1,7 +1,7 @@
 /* اتعلم والعب — منطق التطبيق */
 const $ = (s, r = document) => r.querySelector(s);
 const app = document.getElementById('app');
-const APP_VERSION = '2026.12.18.1305';
+const APP_VERSION = '2026.12.18.1313';
 const E = (name, cls = 'emoji') => `<img class="${cls}" src="assets/emoji/${name}.svg" alt="">`;
 /* قسم الصلاة والوضوء: بيتفتح بعد مراجعة المحتوى */
 let SHOW_SALAH = true;
