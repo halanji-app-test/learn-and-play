@@ -719,9 +719,18 @@ function viewAbout(){
       <h3>التلاوة</h3>
       <p>بصوت الشيخ مشاري راشد العفاسي، من أرشيف <a href="https://alquran.cloud">Al Quran Cloud</a>.</p>
       <h3>الرسومات والخطوط</h3>
-      <p>الصور من <a href="https://github.com/jdecked/twemoji">Twemoji</a> بترخيص CC-BY 4.0. الخطوط: Baloo Bhaijaan 2 و Amiri Quran بترخيص SIL Open Font License.</p>
+      <p>الصور من <a href="https://github.com/jdecked/twemoji">Twemoji</a> بترخيص CC-BY 4.0. الخطوط: Baloo Bhaijaan 2 و Noto Naskh Arabic بترخيص SIL Open Font License.</p>
       <h3>ملاحظة للأب والأم</h3>
       <p>الصوت بيشتغل بصوت الموبايل العربي لو متاح في الجهاز. جناح الفيديوهات مقفول بمسألة حساب عشان الطفل ما يطلعش على يوتيوب لوحده.</p>
+      <h3>تواصل معانا</h3>
+      <div class="contact">
+        <div class="cname">محمد علي</div>
+        <div class="cphone" dir="ltr">01550116711</div>
+        <div class="cbtns">
+          <button class="bigbtn" onclick="openExternal('tel:+201550116711')">اتصل بينا</button>
+          <button class="bigbtn" onclick="openExternal('https://wa.me/201550116711')">واتساب</button>
+        </div>
+      </div>
       <p style="margin-top:14px;color:#6E6688;font-size:12.5px">الإصدار 1.0</p>
     </div>
   </div>`;

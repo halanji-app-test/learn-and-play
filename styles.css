@@ -257,3 +257,11 @@ canvas#trace{background:#FFFDF7;border:4px dashed #E4DBFF;border-radius:26px;tou
   box-shadow:0 4px 0 rgba(36,30,59,.06)}
 .dot.done{background:#E6FBF4;border-color:#12C2A0;color:#0B8F75}
 .dot.bad{background:#FFECEA;border-color:#FF6B5A}
+
+/* ===== تواصل معانا ===== */
+.contact{background:#F8F5FF;border:2.5px solid #EDE6FF;border-radius:20px;padding:14px;text-align:center;margin-top:6px}
+.contact .cname{font-size:17px;font-weight:800;color:#241E3B}
+.contact .cphone{font-size:20px;font-weight:800;color:#6C5CE7;letter-spacing:1px;margin:4px 0 12px}
+.contact .cbtns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.contact .bigbtn{background:#fff;box-shadow:0 4px 0 rgba(36,30,59,.10);padding:11px 18px;font-size:15px}
+.contact .bigbtn:last-child{background:#25D366;color:#fff;box-shadow:0 4px 0 #1DA851}
