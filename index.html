@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>اتعلم والعب — حروفي وأرقامي وآياتي</title>
+<meta name="description" content="تطبيق تعليمي للأطفال من ٣ لـ ٦ سنين: حروف عربي وإنجليزي، أرقام، سور قصيرة، وألعاب. مجاني وأوفلاين بدون إعلانات.">
+<meta name="theme-color" content="#6C5CE7">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preload" href="assets/fonts/baloo-ar.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top">
+  <div class="pill">⭐ <span id="starCount">0</span></div>
+  <h1>اتعلم والعب<small>حروفي وأرقامي وآياتي</small></h1>
+  <button class="iconbtn" id="soundBtn" aria-label="الصوت">🔊</button>
+</header>
+
+<main id="app"></main>
+
+<nav class="bottom">
+  <a href="#/home" data-k="home"><img src="assets/emoji/home.svg" alt=""><span>الرئيسية</span></a>
+  <a href="#/letters/ar" data-k="letters"><img src="assets/emoji/abc.svg" alt=""><span>حروفي</span></a>
+  <a href="#/numbers" data-k="numbers"><img src="assets/emoji/numbers.svg" alt=""><span>أرقامي</span></a>
+  <a href="#/quran" data-k="quran"><img src="assets/emoji/quran.svg" alt=""><span>القرآن</span></a>
+  <a href="#/games" data-k="games"><img src="assets/emoji/game.svg" alt=""><span>ألعاب</span></a>
+</nav>
+
+<script src="data.js"></script>
+<script src="data/quran.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
