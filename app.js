@@ -37,6 +37,22 @@ function speak(text, lang){
   } catch(e) {}
 }
 
+
+/* ================= مقاطع صوت مصرية جاهزة ================= */
+let clipEl = null;
+function playClip(path, fallbackText, lang){
+  if (!STORE.sound) return;
+  if (clipEl){ try { clipEl.pause(); } catch(e){} clipEl = null; }
+  const a = new Audio(path);
+  clipEl = a;
+  a.onerror = () => { speak(fallbackText, lang); };
+  a.play().catch(() => { speak(fallbackText, lang); });
+}
+function arLetterKey(kind, i){ return 'assets/audio/tts/ar/' + kind + '_' + String(i).padStart(2,'0') + '.mp3'; }
+function enLetterKey(i){ return 'assets/audio/tts/en/letter_' + String(i).padStart(2,'0') + '.mp3'; }
+function numKey(n){ return 'assets/audio/tts/num/' + String(n).padStart(2,'0') + '.mp3'; }
+function phraseKey(k){ return 'assets/audio/tts/ph/' + k + '.mp3'; }
+
 /* ================= أدوات ================= */
 function toast(msg){
   const t = document.createElement('div');
@@ -160,14 +176,14 @@ function renderLetter(lang, i){
     <div class="bar">
       <button class="round" onclick="go('#/letters/${lang}')">✕</button>
       <div class="pill" dir="ltr" style="background:rgba(255,255,255,.25)">${i+1} / ${n}</div>
-      <button class="round" onclick="speak(${q},'${lineLang}')">${E('speaker')}</button>
+      <button class="round" onclick="playClip('${lang === 'en' ? 'assets/audio/tts/en/letter_' + String(i).padStart(2,'0') + '.mp3' : 'assets/audio/tts/ar/letter_' + String(i).padStart(2,'0') + '.mp3'}','${line}','${lineLang}')">${E('speaker')}</button>
     </div>
     ${E(L.emoji, 'bigart')}
     <div class="bigletter${lang==='en'?' en':''}">${L.ch}${lang==='en'?L.ch.toLowerCase():''}</div>
     <div class="bigword">${wordHtml}</div>
     <div class="bigsub">${lang==='en'?L.ar:'كلمة تبدأ بحرف '+L.name}</div>
     <div class="actions">
-      <button class="bigbtn" onclick="speak(${q},'${lineLang}')">${E('speaker')} اسمع</button>
+      <button class="bigbtn" onclick="playClip('${lang === 'en' ? 'assets/audio/tts/en/letter_' + String(i).padStart(2,'0') + '.mp3' : 'assets/audio/tts/ar/letter_' + String(i).padStart(2,'0') + '.mp3'}','${line}','${lineLang}')">${E('speaker')} اسمع</button>
       <button class="bigbtn" onclick="openTrace(${gq},'${lang==='en'?'en':'ar'}')">${E('pencil')} اكتب</button>
     </div>
     <div class="navrow">
@@ -175,7 +191,7 @@ function renderLetter(lang, i){
       <button class="round" onclick="go('#/letter/${lang}/${(i-1+n)%n}')" style="width:56px;height:56px;font-size:24px">›</button>
     </div>
   </div>`;
-  after(260, () => speak(line, lineLang));
+  after(200, () => playClip(lang === 'en' ? enLetterKey(i) : arLetterKey('letter', i), line, lineLang));
   paintStars(); markNav('letters');
 }
 
@@ -201,14 +217,14 @@ function renderNumber(n){
     <div class="bar">
       <button class="round" onclick="go('#/numbers')">✕</button>
       <div class="pill" dir="ltr" style="background:rgba(255,255,255,.25)">${n} / 20</div>
-      <button class="round" onclick="speak('${N.word}','ar-EG')">${E('speaker')}</button>
+      <button class="round" onclick="playClip(numKey(${n}),'${N.word}','ar-EG')">${E('speaker')}</button>
     </div>
     <div class="bigletter">${N.ind}</div>
     <div class="bigword">${N.word}</div>
     <div class="bigsub" style="direction:ltr">${n}</div>
     <div class="countgrid">${apples}</div>
     <div class="actions">
-      <button class="bigbtn" onclick="speak('${N.word}','ar-EG')">${E('speaker')} اسمع</button>
+      <button class="bigbtn" onclick="playClip(numKey(${n}),'${N.word}','ar-EG')">${E('speaker')} اسمع</button>
       <button class="bigbtn" onclick="openTrace('${n}','num')">${E('pencil')} اكتب</button>
     </div>
     <div class="navrow">
@@ -216,7 +232,7 @@ function renderNumber(n){
       <button class="round" onclick="go('#/number/${n===1?20:n-1}')" style="width:56px;height:56px;font-size:24px">›</button>
     </div>
   </div>`;
-  after(260, () => speak(N.word, 'ar-EG'));
+  after(200, () => playClip(numKey(n), N.word, 'ar-EG'));
   paintStars(); markNav('numbers');
 }
 
@@ -340,13 +356,13 @@ function gameLetters(){
       ${opts.map(o => `<button class="opt" data-ch="${o.ch}">${o.ch}</button>`).join('')}
     </div>
   </div>`;
-  after(200, () => speak(L.word, 'ar-EG'));
+  after(200, () => playClip(arLetterKey('word', AR_LETTERS.indexOf(L)), L.word, 'ar-EG'));
   document.querySelectorAll('.opt').forEach(b => b.onclick = () => {
     if (b.dataset.ch === L.ch){
-      b.classList.add('good'); STORE.addStar(); confetti(); speak('صح! ' + L.name, 'ar-EG');
+      b.classList.add('good'); STORE.addStar(); confetti(); playClip(phraseKey('praise'), 'صح! ' + L.name, 'ar-EG');
       after(1000, gameLetters);
     } else {
-      b.classList.add('bad'); speak('حاول تاني', 'ar-EG');
+      b.classList.add('bad'); playClip(phraseKey('try_again'), 'حاول تاني', 'ar-EG');
       setTimeout(() => b.classList.remove('bad'), 700);
     }
   });
@@ -376,15 +392,15 @@ function gameMatch(){
     sel = c; c.classList.add('sel');
   });
   document.querySelectorAll('#lets .mcard').forEach(c => c.onclick = () => {
-    if (!sel) { toast('دوس على الصورة الأول'); return; }
+    if (!sel) { toast('دوس على الصورة الأول'); playClip(phraseKey('pick_first'), 'دوس على الصورة الأول', 'ar-EG'); return; }
     if (sel.dataset.ch === c.dataset.ch){
       sel.classList.add('ok'); c.classList.add('ok'); sel.classList.remove('sel');
       STORE.addStar(); left--;
-      if (left === 0){ confetti(); speak('برافو! خلصت كلهم', 'ar-EG'); after(1200, gameMatch); }
+      if (left === 0){ confetti(); playClip(phraseKey('all_done'), 'برافو! خلصت كلهم', 'ar-EG'); after(1200, gameMatch); }
       sel = null;
     } else {
       c.classList.add('bad'); setTimeout(() => c.classList.remove('bad'), 500);
-      toast('مش ده، جرّب تاني');
+      toast('مش ده، جرّب تاني'); playClip(phraseKey('not_this'), 'مش ده، جرّب تاني', 'ar-EG');
     }
   });
   markNav('games');
@@ -415,13 +431,13 @@ function gameCount(){
       ${opts.map(v => `<button class="opt num" data-v="${v}">${NUMBERS[v-1].ind}</button>`).join('')}
     </div>
   </div>`;
-  after(200, () => speak('عدّ الأشكال', 'ar-EG'));
+  after(200, () => playClip(phraseKey('count_prompt'), 'عدّ الأشكال', 'ar-EG'));
   document.querySelectorAll('.opt').forEach(b => b.onclick = () => {
     if (+b.dataset.v === n){
-      b.classList.add('good'); STORE.addStar(); confetti(); speak('صح! ' + NUMBERS[n-1].word, 'ar-EG');
+      b.classList.add('good'); STORE.addStar(); confetti(); playClip(numKey(n), NUMBERS[n-1].word, 'ar-EG');
       after(1100, gameCount);
     } else {
-      b.classList.add('bad'); speak('عدّ تاني', 'ar-EG');
+      b.classList.add('bad'); playClip(phraseKey('try_again'), 'عدّ تاني', 'ar-EG');
       setTimeout(() => b.classList.remove('bad'), 700);
     }
   });
@@ -457,9 +473,9 @@ function gameMemory(){
         a.classList.add('ok'); b.classList.add('ok'); found++;
         STORE.addStar(); speak(L.word, 'ar-EG');
         open = []; locked = false;
-        if (found === 4){ confetti(); speak('برافو! لقيت كل الأزواج', 'ar-EG'); after(1200, gameMemory); }
+        if (found === 4){ confetti(); playClip(phraseKey('all_done'), 'برافو! لقيت كل الأزواج', 'ar-EG'); after(1200, gameMemory); }
       } else {
-        speak('مش زوج', 'ar-EG');
+        playClip(phraseKey('try_again'), 'مش زوج', 'ar-EG');
         after(750, () => {
           [a, b].forEach(c => { c.classList.remove('open'); c.classList.add('back'); c.textContent = '؟'; });
           open = []; locked = false;
@@ -489,15 +505,15 @@ function gameListen(){
       ${opts.map(o => `<button class="opt" data-ch="${o.ch}" style="padding:12px 4px">${E(o.emoji, 'big')}</button>`).join('')}
     </div>
   </div>`;
-  const say = () => speak(L.word, 'ar-EG');
+  const say = () => playClip(arLetterKey('word', AR_LETTERS.indexOf(L)), L.word, 'ar-EG');
   after(250, say);
   const again = document.getElementById('again'); if (again) again.onclick = say;
   document.querySelectorAll('.opt').forEach(b => b.onclick = () => {
     if (b.dataset.ch === L.ch){
-      b.classList.add('good'); STORE.addStar(); confetti(); speak('صح! ' + L.word, 'ar-EG');
+      b.classList.add('good'); STORE.addStar(); confetti(); playClip(phraseKey('great'), 'صح!', 'ar-EG');
       after(1000, gameListen);
     } else {
-      b.classList.add('bad'); speak('مش دي', 'ar-EG');
+      b.classList.add('bad'); playClip(phraseKey('not_this'), 'مش دي', 'ar-EG');
       after(700, () => b.classList.remove('bad'));
     }
   });
@@ -530,10 +546,10 @@ function gameOrder(){
   document.querySelectorAll('.opt').forEach(b => b.onclick = () => {
     if (b.dataset.ch === seq[idx].ch){
       b.classList.add('good'); b.disabled = true; idx++; paint();
-      speak(seq[idx - 1].ch, 'ar-EG');
-      if (idx === 4){ STORE.addStar(); confetti(); speak('برافو! رتبتهم صح', 'ar-EG'); after(1100, gameOrder); }
+      playClip(arLetterKey('name', AR_LETTERS.indexOf(seq[idx - 1])), seq[idx - 1].ch, 'ar-EG');
+      if (idx === 4){ STORE.addStar(); confetti(); playClip(phraseKey('all_done'), 'برافو! رتبتهم صح', 'ar-EG'); after(1100, gameOrder); }
     } else {
-      b.classList.add('bad'); speak('مش دوره', 'ar-EG');
+      b.classList.add('bad'); playClip(phraseKey('not_turn'), 'مش دوره', 'ar-EG');
       after(600, () => b.classList.remove('bad'));
     }
   });
@@ -560,7 +576,7 @@ function gameColors(){
   let target, prompt;
   if (askColor){
     target = opts[0];
-    prompt = 'فين اللون ' + target.name + '؟';
+    prompt = 'هات اللون ' + target.name;
     const shape = pick(SHAPES);
     app.innerHTML = `<div class="page">
       <div class="gametop">
@@ -575,7 +591,7 @@ function gameColors(){
   } else {
     const shapes = shuffle(SHAPES).slice(0, 3);
     target = shapes[0];
-    prompt = 'فين ' + target.name + '؟';
+    prompt = 'هات ' + target.name;
     const col = pick(COLORS);
     app.innerHTML = `<div class="page">
       <div class="gametop">
@@ -588,13 +604,13 @@ function gameColors(){
       </div>
     </div>`;
   }
-  after(300, () => speak(prompt, 'ar-EG'));
+  after(300, () => playClip(phraseKey((askColor ? 'color_' : 'shape_') + target.name), prompt, 'ar-EG'));
   document.querySelectorAll('.shapebtn').forEach(b => b.onclick = () => {
     if (b.dataset.name === target.name){
-      b.classList.add('good'); STORE.addStar(); confetti(); speak('صح!', 'ar-EG');
+      b.classList.add('good'); STORE.addStar(); confetti(); playClip(phraseKey('great'), 'صح!', 'ar-EG');
       after(1000, gameColors);
     } else {
-      b.classList.add('bad'); speak('مش ده', 'ar-EG');
+      b.classList.add('bad'); playClip(phraseKey('not_this'), 'مش ده', 'ar-EG');
       after(650, () => b.classList.remove('bad'));
     }
   });
@@ -626,9 +642,9 @@ function gameDots(){
   const svg = document.getElementById('dotline');
   document.querySelectorAll('#dots .dot').forEach(d => d.onclick = () => {
     const i = +d.dataset.i;
-    if (i !== idx){ d.classList.add('bad'); after(500, () => d.classList.remove('bad')); speak('مش دوره', 'ar-EG'); return; }
+    if (i !== idx){ d.classList.add('bad'); after(500, () => d.classList.remove('bad')); playClip(phraseKey('not_turn'), 'مش دوره', 'ar-EG'); return; }
     d.classList.add('done'); idx++;
-    speak(NUMBERS[i].ind, 'ar-EG');
+    playClip(numKey(i + 1), NUMBERS[i].ind, 'ar-EG');
     if (idx > 1){
       const a = pts[idx - 2], b = pts[idx - 1];
       const ln = document.createElementNS('http://www.w3.org/2000/svg', 'line');
@@ -646,7 +662,7 @@ function gameDots(){
       ln.setAttribute('stroke', '#12C2A0'); ln.setAttribute('stroke-width', '8');
       ln.setAttribute('stroke-linecap', 'round');
       svg.appendChild(ln);
-      STORE.addStar(); confetti(); speak('برافو! قفلت الشكل', 'ar-EG');
+      STORE.addStar(); confetti(); playClip(phraseKey('dots_done'), 'برافو! قفلت الشكل', 'ar-EG');
       after(1300, gameDots);
     }
   });
@@ -727,7 +743,6 @@ function viewAbout(){
         <div class="cname">محمد علي</div>
         <div class="cphone" dir="ltr">01550116711</div>
         <div class="cbtns">
-          <button class="bigbtn" onclick="openExternal('tel:+201550116711')">اتصل بينا</button>
           <button class="bigbtn" onclick="openExternal('https://wa.me/201550116711')">واتساب</button>
         </div>
       </div>
