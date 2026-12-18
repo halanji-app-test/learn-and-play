@@ -265,3 +265,39 @@ canvas#trace{background:#FFFDF7;border:4px dashed #E4DBFF;border-radius:26px;tou
 .contact .cbtns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
 .contact .bigbtn{background:#fff;box-shadow:0 4px 0 rgba(36,30,59,.10);padding:11px 18px;font-size:15px}
 .contact .bigbtn:last-child{background:#25D366;color:#fff;box-shadow:0 4px 0 #1DA851}
+
+/* ===== لادودو ===== */
+img.mascot{width:72px;height:72px;flex:none;filter:drop-shadow(0 6px 10px rgba(43,36,64,.14))}
+.ladodo-pop{position:fixed;left:50%;bottom:120px;transform:translateX(-50%) scale(.5);z-index:85;
+  pointer-events:none;animation:ladodoJump 1.05s ease-out forwards}
+.ladodo-pop img{width:132px;height:132px;filter:drop-shadow(0 10px 16px rgba(43,36,64,.22))}
+@keyframes ladodoJump{
+  0%{transform:translateX(-50%) scale(.4);opacity:0}
+  25%{transform:translateX(-50%) scale(1.06);opacity:1}
+  60%{transform:translateX(-50%) scale(1) translateY(-10px);opacity:1}
+  100%{transform:translateX(-50%) scale(.9) translateY(6px);opacity:0}
+}
+.ldh{font-size:18px;font-weight:800;margin:18px 0 8px;color:#241E3B}
+.ldgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:9px}
+.ldchip{border:0;background:#fff;border-radius:18px;padding:14px 0;font-family:inherit;font-size:24px;
+  font-weight:800;color:#6C5CE7;cursor:pointer;box-shadow:0 5px 0 rgba(36,30,59,.06)}
+.ldchip.num{color:#12C2A0;font-size:22px}
+.ldchip:active{transform:translateY(2px);box-shadow:0 3px 0 rgba(36,30,59,.06)}
+
+/* ===== أصلّي وأتوضّى ===== */
+.stepimg{display:block;width:min(86vw,340px);height:auto;margin:10px auto 0}
+.steptext{font-size:21px;font-weight:800;line-height:1.7;text-align:center;color:#241E3B;
+  margin:10px auto 0;max-width:330px}
+.sdots{display:flex;gap:6px;justify-content:center;margin:16px 0 0}
+.sdot{width:9px;height:9px;border-radius:50%;background:#CFE3F5}
+.sdot.on{background:#4C9DFF;width:22px;border-radius:6px}
+.stepnav{display:flex;gap:12px;justify-content:center;margin-top:18px}
+.stepnav .bigbtn{background:#fff;box-shadow:0 5px 0 rgba(36,30,59,.10);font-size:16px;padding:12px 22px}
+.stepnav .bigbtn.main{background:#4C9DFF;color:#fff;box-shadow:0 5px 0 #2F7FD1}
+.stepnote{text-align:center;font-size:12.5px;color:#6E6688;font-weight:700;margin-top:14px}
+.timecard{display:flex;align-items:center;gap:12px;background:#fff;border:2.5px solid #E7F1FF;border-radius:22px;
+  padding:14px 16px;margin-bottom:11px;cursor:pointer;box-shadow:0 5px 0 rgba(76,157,255,.08)}
+.timecard:active{transform:scale(.985)}
+.timecard b{font-size:19px;display:block}
+.timecard span{display:block;font-size:12.5px;color:#6E6688;font-weight:700;margin-top:2px}
+.timecard .rakat{background:#EAF3FF;color:#2C6FB5;font-weight:800;font-size:13px;border-radius:999px;padding:7px 12px;white-space:nowrap}

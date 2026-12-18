@@ -2,11 +2,13 @@
 const $ = (s, r = document) => r.querySelector(s);
 const app = document.getElementById('app');
 const E = (name, cls = 'emoji') => `<img class="${cls}" src="assets/emoji/${name}.svg" alt="">`;
+/* قسم الصلاة والوضوء: بيتفتح بعد مراجعة المحتوى */
+let SHOW_SALAH = false;
 const PALETTE = ['#6C5CE7','#12C2A0','#FF6B5A','#4C9DFF','#FF7AB6','#FFC93C'];
 
 const STORE = {
   get stars(){ return +(localStorage.getItem('stars') || 0); },
-  addStar(){ localStorage.setItem('stars', this.stars + 1); paintStars(); },
+  addStar(){ localStorage.setItem('stars', this.stars + 1); paintStars(); mascotPop(); },
   get sound(){ return localStorage.getItem('sound') !== '0'; },
   set sound(v){ localStorage.setItem('sound', v ? '1' : '0'); },
   get numLang(){ return localStorage.getItem('numLang') === 'en' ? 'en' : 'ar'; },
@@ -68,10 +70,10 @@ function toast(msg){
 }
 function confetti(){
   const box = document.createElement('div'); box.className = 'confetti';
-  const chars = ['⭐','🎉','✨','🌟','🎈'];
+  const chars = ['star','party','sparkles','rose','star'];
   for (let i = 0; i < 14; i++){
     const s = document.createElement('span');
-    s.textContent = chars[i % chars.length];
+    s.innerHTML = '<img src="assets/emoji/' + chars[i % chars.length] + '.svg" style="width:26px;height:26px" alt="">';
     s.style.left = (8 + Math.random() * 84) + '%';
     s.style.top = (55 + Math.random() * 30) + '%';
     s.style.animationDelay = (Math.random() * .18) + 's';
@@ -79,6 +81,13 @@ function confetti(){
   }
   document.body.appendChild(box);
   setTimeout(() => box.remove(), 1400);
+}
+function mascotPop(){
+  const d = document.createElement('div');
+  d.className = 'ladodo-pop';
+  d.innerHTML = '<img src="assets/char/ladodo-cheer.svg" alt="">';
+  document.body.appendChild(d);
+  setTimeout(() => d.remove(), 1100);
 }
 function paintStars(){ const p = $('#starCount'); if (p) p.textContent = STORE.stars; }
 function go(hash){ location.hash = hash; }
@@ -113,6 +122,11 @@ function render(){
   else if (v === 'quran') app.innerHTML = p[1] ? viewSurah(+p[1]) : viewQuran();
   else if (v === 'games') app.innerHTML = viewGames();
   else if (v === 'game') { renderGame(p[1] || 'letters'); return; }
+  else if (v === 'ladodo') app.innerHTML = viewLadodo();
+  else if (v === 'salah' && SHOW_SALAH) app.innerHTML = viewSalah();
+  else if (v === 'wudu' && SHOW_SALAH) { stepScreen(WUDU_STEPS, +p[1] || 0, 'wudu'); return; }
+  else if (v === 'prayer' && SHOW_SALAH) { stepScreen(PRAYER_STEPS, +p[1] || 0, 'prayer'); return; }
+  else if (v === 'times' && SHOW_SALAH) app.innerHTML = viewTimes();
   else if (v === 'videos') app.innerHTML = viewVideos();
   else if (v === 'about') app.innerHTML = viewAbout();
   else app.innerHTML = viewHome();
@@ -135,14 +149,16 @@ function viewHome(){
     ['#12C2A0','#E4FAF4','numbers','numbers','أرقامي','من ١ لـ ٢٠ عدّ وتتبع'],
     ['#4C9DFF','#E7F1FF','quran','quran','القرآن','٨ سور قصيرة بالصوت'],
     ['#FFC93C','#FFF6DA','games','game','ألعاب','اختار، وصّل، وعدّ'],
+    ...(SHOW_SALAH ? [['#8E7CFF','#F0ECFF','salah','heart','أصلّي وأتوضّى','الوضوء والصلاة بالصور']] : []),
+    ['#12C2A0','#E4FAF4','ladodo','sparkles','اتعلم مع لادودو','لادودو بيشرح الحروف والأرقام'],
     ['#FF7AB6','#FFECF5','videos','video','فيديوهات','قنوات فيها حكايات وأغاني']
   ];
   const cards = tiles.map(([tint, soft, href, em, title, sub]) => `
-    <div class="tile${(href==='games'||href==='videos')?' wide':''}" style="--tint:${tint};--soft:${soft}" onclick="go('#/${href}')">
+    <div class="tile${(href==='games'||href==='videos'||href==='ladodo')?' wide':''}" style="--tint:${tint};--soft:${soft}" onclick="go('#/${href}')">
       ${E(em)}<div><b>${title}</b><span>${sub}</span></div>
     </div>`).join('');
   return `<div class="page">
-    <div class="hero">${E('baby')}<div><b>أهلاً يا بطل!</b><span>اختار وابدأ اللعب والتعلم</span></div></div>
+    <div class="hero"><img class="mascot" src="assets/char/ladodo-happy.svg" alt="لادودو"><div><b>أهلاً يا بطل!</b><span>أنا لادودو، يلا نتعلم ونلعب مع بعض</span></div></div>
     <div class="tiles">${cards}</div>
     <p style="text-align:center;margin:18px 0 0">
       <a href="#/about" style="color:#6E6688;font-size:13px;font-weight:800;text-decoration:none">عن التطبيق والمصادر</a>
@@ -255,6 +271,26 @@ function renderNumber(n, lang){
   paintStars(); markNav('numbers');
 }
 
+
+/* ================= اتعلم مع لادودو ================= */
+function pad2(n){ return String(n).padStart(2, '0'); }
+function viewLadodo(){
+  const letters = AR_LETTERS.map((L, i) =>
+    `<button class="ldchip" onclick="playClip('assets/audio/tts/ladodo/letter_${pad2(i)}.mp3','ده حرف ${L.name}. ${L.word}','ar-EG')">${L.ch}</button>`).join('');
+  const nums = NUMBERS.map((N, i) =>
+    `<button class="ldchip num" onclick="playClip('assets/audio/tts/ladodo/num_${pad2(i+1)}.mp3','ده رقم ${N.word}','ar-EG')">${N.ind}</button>`).join('');
+  return `<div class="page">
+    <div class="hero" style="background:linear-gradient(135deg,#E4FAF4,#E7F1FF)">
+      <img class="mascot" style="width:96px;height:96px" src="assets/char/ladodo-cheer.svg" alt="لادودو">
+      <div><b>اتعلم مع لادودو</b><span>دوس على أي حرف أو رقم، ولادودو هيشرحه لك بصوته</span></div>
+    </div>
+    <div class="ldh">حروفي</div>
+    <div class="ldgrid">${letters}</div>
+    <div class="ldh">أرقامي</div>
+    <div class="ldgrid">${nums}</div>
+  </div>`;
+}
+
 /* ================= القرآن ================= */
 function quran(){ return window.QURAN_DATA || []; }
 
@@ -339,7 +375,7 @@ function viewGames(){
       ${E(em)}<div><b>${title}</b><span>${sub}</span></div>
     </div>`).join('');
   return `<div class="page">
-    <div class="hero">${E('trophy')}<div><b>نجومك: <span id="gameStars">${STORE.stars}</span></b><span>كل إجابة صح بتجيب نجمة</span></div></div>
+    <div class="hero"><img class="mascot" src="assets/char/ladodo-cheer.svg" alt="لادودو"><div><b>نجومك: <span id="gameStars">${STORE.stars}</span></b><span>كل إجابة صح بتجيب نجمة</span></div></div>
     ${cards}
   </div>`;
 }
@@ -690,6 +726,72 @@ function gameDots(){
   markNav('games');
 }
 
+
+/* ================= أصلّي وأتوضّى ================= */
+function salahAudio(k){ return 'assets/audio/tts/salah/' + k + '.mp3'; }
+
+function viewSalah(){
+  return `<div class="page">
+    <div class="hero" style="background:linear-gradient(135deg,#EAF4FF,#F3EDFF)">
+      <img class="mascot" src="assets/char/ladodo-cheer.svg" alt="لادودو">
+      <div><b>أصلّي وأتوضّى</b><span>خطوة خطوة بالصور، ونتعلم مع بعض</span></div>
+    </div>
+    <div class="tiles">
+      <div class="tile wide" style="--tint:#4C9DFF;--soft:#E7F1FF" onclick="go('#/wudu/0')">
+        ${E('heart')}<div><b>الوضوء</b><span>١٠ خطوات بالصور والصوت</span></div>
+      </div>
+      <div class="tile wide" style="--tint:#12C2A0;--soft:#E4FAF4" onclick="go('#/prayer/0')">
+        ${E('star')}<div><b>الصلاة</b><span>٨ خطوات بالصور والصوت</span></div>
+      </div>
+      <div class="tile wide" style="--tint:#8E7CFF;--soft:#F0ECFF" onclick="go('#/times')">
+        ${E('moon')}<div><b>أوقات الصلاة</b><span>الصلوات الخمس وعدد الركعات</span></div>
+      </div>
+    </div>
+    <div class="note" style="margin-top:14px">القسم ده تعليم مبسط للأطفال، والأفضل إن الطفل يتعلم على إيد أهله أو شيخ.</div>
+  </div>`;
+}
+
+function stepScreen(list, i, kind){
+  const n = list.length;
+  i = Math.max(0, Math.min(n - 1, i));
+  const S = list[i];
+  const dots = list.map((_, d) => `<span class="sdot${d === i ? ' on' : ''}"></span>`).join('');
+  const base = kind === 'wudu' ? '#/wudu/' : '#/prayer/';
+  app.innerHTML = `<div class="sheet" style="background-color:#F4FBFF;background-image:linear-gradient(160deg,#F4FBFF,#EAF4FF)">
+    <div class="bar">
+      <button class="round" onclick="go('#/salah')">✕</button>
+      <div class="pill" dir="ltr" style="background:#E3F0FF;color:#2C6FB5">${i+1} / ${n}</div>
+      <button class="round" onclick="playClip(salahAudio('${S.k}'),'${S.t}','ar-EG')">${E('speaker')}</button>
+    </div>
+    <img class="stepimg" src="assets/salah/${S.img}.svg" alt="">
+    <div class="steptext">${S.t}</div>
+    <div class="sdots">${dots}</div>
+    <div class="stepnav">
+      <button class="bigbtn" ${i === 0 ? 'disabled style="opacity:.4"' : ''} onclick="go('${base}${i-1}')">رجوع</button>
+      <button class="bigbtn main" onclick="go('${base}${i === n-1 ? 0 : i+1}')">${i === n-1 ? 'من الأول' : 'اللي بعده'}</button>
+    </div>
+    <div class="stepnote">${kind === 'wudu' ? 'شاهد وقلّد: اعمل زي الصورة' : 'شاهد وقلّد: صلّي ورايا'}</div>
+  </div>`;
+  after(250, () => playClip(salahAudio(S.k), S.t, 'ar-EG'));
+  paintStars(); markNav('salah');
+}
+
+function viewTimes(){
+  const cards = PRAYER_TIMES.map(P => `
+    <div class="timecard" onclick="playClip(salahAudio('${P.k}'),'صلاة ${P.name} ${P.rakat} ركعات','ar-EG')">
+      ${E(P.emoji)}
+      <div style="flex:1">
+        <b>صلاة ${P.name}</b>
+        <span>${P.when}</span>
+      </div>
+      <div class="rakat">${P.rakat} ركعات</div>
+    </div>`).join('');
+  return `<div class="page">
+    <div class="note">الصلوات الخمس في اليوم. دوس على أي صلاة تسمعها.</div>
+    ${cards}
+  </div>`;
+}
+
 /* ================= الفيديوهات (بعد بوابة الأب) ================= */
 function viewVideos(){
   if (!STORE.gate){
@@ -755,6 +857,10 @@ function viewAbout(){
       <p>نص المصحف العثماني من مشروع <a href="https://tanzil.net">تنزيل</a>، مستخدم زي ما هو من غير أي تعديل، بترخيص CC BY 3.0.</p>
       <h3>التلاوة</h3>
       <p>بصوت الشيخ مشاري راشد العفاسي، من أرشيف <a href="https://alquran.cloud">Al Quran Cloud</a>.</p>
+      <h3>قسم الصلاة والوضوء</h3>
+      <p>الخطوات مأخوذة من صفحتي «كيفية الوضوء» و«كيفية الصلاة» على موقع دار الإفتاء المصرية (dar-alifta.org)، ومبسطة للأطفال. الرسومات من تصميم التطبيق نفسه.</p>
+      <h3>شخصية لادودو</h3>
+      <p>لادودو شخصية من تصميم التطبيق نفسه، مرسومة بالكود خصيصًا ليه — مش صورة من أي مكان ومش مبنية على أي شخصية معروفة.</p>
       <h3>الرسومات والخطوط</h3>
       <p>الصور من <a href="https://github.com/jdecked/twemoji">Twemoji</a> بترخيص CC-BY 4.0. الخطوط: Baloo Bhaijaan 2 و Noto Naskh Arabic بترخيص SIL Open Font License.</p>
       <h3>ملاحظة للأب والأم</h3>
